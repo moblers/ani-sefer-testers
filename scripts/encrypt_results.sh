@@ -8,6 +8,6 @@ tar czf results.tgz results
 KEY=$(openssl rand -hex 32)
 echo "::add-mask::$KEY"
 printf '%s\n' "$KEY" | openssl enc -aes-256-cbc -pbkdf2 -salt -in results.tgz -out "results.enc/$NAME.tgz.enc" -pass stdin
-printf '%s' "$KEY" | openssl pkeyutl -encrypt -pubin -inkey results_public.pem \
+printf '%s' "$KEY" | openssl pkeyutl -encrypt -pubin -inkey "${PUBLIC_KEY:-results_public.pem}" \
   -pkeyopt rsa_padding_mode:oaep -out "results.enc/$NAME.key.bin"
 rm -f results.tgz

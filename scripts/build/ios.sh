@@ -41,7 +41,10 @@ else build_args || exit 1; case "$FW" in
     # .env is a Flutter asset of the app but is not in its repo (keys come from BUILD_ARGS)
     if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi
     # Flutter only builds debug for the Simulator; it runs standalone there
-    q flutter pub get && q flutter build ios --simulator --debug ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
+    q flutter pub get || fail
+    # A fresh runner has no CocoaPods index: the same step as the app's own iOS release
+    [ -f ios/Podfile ] && (cd ios && q pod install --repo-update)
+    q flutter build ios --simulator --debug ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
     OUT=$(find build/ios/iphonesimulator -maxdepth 1 -name '*.app' | head -1) ;;
   expo)
     npm_install; q env CI=1 npx expo prebuild --platform ios --no-install || fail

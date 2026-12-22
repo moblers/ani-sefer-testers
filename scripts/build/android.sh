@@ -21,6 +21,8 @@ if [ -n "${BUILD_COMMAND:-}" ]; then
 else build_args || exit 1; case "$FW" in
   flutter)
     . "$ROOT/scripts/build/flutter_sdk.sh"; flutter_sdk || fail
+    # .env is a Flutter asset of the app but is not in its repo (keys come from BUILD_ARGS)
+    if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi
     q flutter pub get || fail
     # Debug, like the iOS Simulator build: no signing key needed, a faster build,
     # and Flutter draws its overflow warnings on screen, where the agents see them

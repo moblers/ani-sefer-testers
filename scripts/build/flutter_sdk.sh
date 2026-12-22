@@ -9,7 +9,7 @@ flutter_sdk() {
     done
     d=$(dirname "$d")
   done
-  v=${v%%@*}; v=${v:-stable}
+  v=${v%%@*}; v=${v:-${FLUTTER_VERSION:-stable}}
   if command -v flutter >/dev/null && { [ "$v" = stable ] || flutter --version 2>/dev/null | grep -q "Flutter $v "; }; then return 0; fi
   echo "Flutter $v"
   q git clone --depth 1 -b "$v" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" || return 1

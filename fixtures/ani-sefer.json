@@ -1,0 +1,10 @@
+{
+  "app_id": ["moblers.com.imbook"],
+  "android": {
+    "permissions": ["android.permission.POST_NOTIFICATIONS"],
+    "files": [
+      {"from": "test-child.jpg", "to": "/sdcard/Pictures/test-child.jpg"},
+      {"from": "test-book.pdf", "to": "/sdcard/Download/test-book.pdf"}
+    ]
+  }
+}

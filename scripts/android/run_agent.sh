@@ -29,6 +29,19 @@ export APP_ID
 # scripts/device_state.py already refuses such a value; the same rule applies here.
 case "$APP_ID" in ""|*[!A-Za-z0-9._-]*) echo "::error::invalid app id from the APK or app_id: refusing to pass it to adb"; exit 1 ;; esac
 adb install -r -g app.apk || adb install -r app.apk
+# Keyboard that types Hebrew (scripts/android/type.py), pinned by hash. Not the default keyboard
+KB_URL=https://github.com/senzhk/ADBKeyBoard/releases/download/v2.5-dev/keyboardservice-debug.apk
+KB_SHA=41a8a0996d7397a2390d1ca16a75cb66c4a7bdaa89cf4e63600a4d3fb346fbbb
+if curl -fsSL --retry 3 -o /tmp/adbkeyboard.apk "$KB_URL" && echo "$KB_SHA  /tmp/adbkeyboard.apk" | sha256sum -c --quiet - &&
+   adb install -r /tmp/adbkeyboard.apk >/dev/null && adb shell ime enable com.android.adbkeyboard/.AdbIME >/dev/null; then
+  echo "Hebrew typing: ready"
+else echo "::warning::Hebrew typing is not available: agents can only type Latin letters"; fi
+# Screen size and density of the persona's phone (device.screen in personas.json, like 1080x2340@450)
+SCREEN=$(python3 -c 'import json,os,re
+p=[x for x in json.load(open("personas.json",encoding="utf-8")) if x["id"]==os.environ["PERSONA"]]
+s=str((p[0].get("device") or {}).get("screen") or "") if p else ""
+print(s if re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}@[0-9]{3}",s) else "")')
+if [ -n "$SCREEN" ]; then adb shell wm size "${SCREEN%@*}"; adb shell wm density "${SCREEN#*@}"; sleep 2; fi
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes
 # High contrast text and color blindness filter. Animations are already off on every emulator (disable-animations in the workflow).

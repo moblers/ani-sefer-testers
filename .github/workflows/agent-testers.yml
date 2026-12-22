@@ -256,6 +256,8 @@ jobs:
           bash scripts/encrypt_results.sh build-log-ios
           # The build log only, also for the Claude session that maintains this setup (build_log_public.pem)
           PUBLIC_KEY=build_log_public.pem bash scripts/encrypt_results.sh build-log-ios-maintainer
+          # Also printed here, still encrypted: the maintainer can read job logs, not artifacts
+          for f in results.enc/build-log-ios-maintainer.*; do echo "ENC $(basename "$f") $(base64 < "$f" | tr -d '\n')"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: build-log-ios, path: results.enc/, retention-days: 7 }

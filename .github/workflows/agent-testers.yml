@@ -146,6 +146,7 @@ jobs:
           repository: ${{ inputs.source_repo }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}   # the secret only for a private app repo
+          ssh-key: ${{ secrets.SOURCE_REPO_KEY }}   # read-only deploy key of the app repo, used instead of the token when set
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -208,6 +209,7 @@ jobs:
           repository: ${{ inputs.source_repo }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}   # the secret only for a private app repo
+          ssh-key: ${{ secrets.SOURCE_REPO_KEY }}   # read-only deploy key of the app repo, used instead of the token when set
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4

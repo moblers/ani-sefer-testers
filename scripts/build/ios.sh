@@ -42,7 +42,10 @@ else build_args || exit 1; case "$FW" in
     if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env; fi
     # Flutter only builds debug for the Simulator; it runs standalone there
     q flutter pub get || fail
-    # A fresh runner has no CocoaPods index: the same step as the app's own iOS release
+    # With Swift Package Manager, file_picker and image_cropper ask for two different versions of
+    # TOCropViewController and nothing builds. CocoaPods only takes the part that does not clash
+    q flutter config --no-enable-swift-package-manager
+    q flutter precache --ios
     [ -f ios/Podfile ] && (cd ios && q pod install --repo-update)
     q flutter build ios --simulator --debug ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"} || fail
     OUT=$(find build/ios/iphonesimulator -maxdepth 1 -name '*.app' | head -1) ;;
